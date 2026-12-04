@@ -1,0 +1,42 @@
+{
+  "name": "f4ir-verify",
+  "version": "1.0.0",
+  "description": "Check any round of an F4IR table game yourself, from its public proof alone.",
+  "type": "module",
+  "main": "./js/index.mjs",
+  "exports": {
+    ".": "./js/index.mjs",
+    "./fair": "./js/fair.mjs",
+    "./sha256": "./js/sha256.mjs",
+    "./games/*": "./js/games/*.mjs"
+  },
+  "files": [
+    "js/",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/vectors.test.mjs"
+  },
+  "keywords": [
+    "provably-fair",
+    "verification",
+    "casino",
+    "hmac-sha256",
+    "blackjack",
+    "roulette",
+    "baccarat",
+    "poker",
+    "craps"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://verify.f4ir.games",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/f4irgames/f4ir-verify.git"
+  }
+}

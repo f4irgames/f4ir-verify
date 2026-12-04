@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "f4ir-verify"
+version = "1.0.0"
+description = "Check any round of an F4IR table game yourself, from its public proof alone."
+requires-python = ">=3.8"
+license = { text = "Apache-2.0" }
+dependencies = []
+classifiers = [
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Games/Entertainment",
+  "Topic :: Security :: Cryptography",
+]
+
+[project.scripts]
+f4ir-verify = "f4ir_verify.__main__:cli"
+
+[tool.setuptools]
+packages = ["f4ir_verify", "f4ir_verify.games"]
+
+[project.urls]
+Homepage = "https://verify.f4ir.games"
+Source = "https://github.com/f4irgames/f4ir-verify"
