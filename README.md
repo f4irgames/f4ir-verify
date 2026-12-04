@@ -49,7 +49,7 @@ console.log(r.ok, r.checks, r.differences);
 `verifyProof(proof, { trace: [] })` also records every HMAC block and every random number used (the replay's
 "show the maths").
 
-## Python 3.8+ (standard library only)
+## Python 3.10+ (standard library only)
 
 ```
 cd python
