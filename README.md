@@ -110,8 +110,14 @@ python -m f4ir_verify --ledger <proof id>     # the same checks; the signature n
 
 `verifyConsistency` / `verify_consistency` check that a later checkpoint only added rounds to an earlier one
 (`/ledger/consistency?from=<seq>&to=<seq>`). The verifier's ledger routes: `/ledger`, `/ledger/inclusion/<id>`,
-`/ledger/checkpoints`, `/ledger/consistency`, `/ledger/anchors`. The anchor contract's address will be listed here
-once it is deployed on Arbitrum; compare it with the one the verifier names. `vectors/ledger.json` holds canonical
+`/ledger/checkpoints`, `/ledger/consistency`, `/ledger/anchors`. The anchor contract (compare it with the one the verifier names):
+
+| Network | Contract | Anchoring wallet | Since |
+|---|---|---|---|
+| Arbitrum Sepolia (test network, chain 421614) | [`0xc25bca4ca3b0558e4952037f774efce204176d03`](https://sepolia.arbiscan.io/address/0xc25bca4ca3b0558e4952037f774efce204176d03) | `0xB12C783b8E7278204A3F114fC6383bf586f0166B` | 5 December 2026 |
+
+Its deployed code is the F4IR anchor contract compiled with solc 0.8.28 (optimizer 200 runs, EVM `paris`); the only
+difference from the compiled code is the anchoring wallet, which the contract holds as an immutable. `vectors/ledger.json` holds canonical
 JSON of tricky values, leaf hashes of real proofs, roots, inclusion and consistency proofs and checkpoints signed with a
 fixed **test** key; both libraries pass all of it.
 
