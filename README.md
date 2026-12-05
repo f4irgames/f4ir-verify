@@ -72,9 +72,48 @@ r = verify_proof(proof)        # same answer as the JavaScript library
 JavaScript tests also check the random numbers against an independent implementation on `node:crypto`:
 
 ```
-npm test                                          # node --test test/vectors.test.mjs
-cd python && python -m unittest tests.test_vectors -v
+npm test                                          # node --test test/*.test.mjs
+cd python && python -m unittest tests.test_vectors tests.test_ledger -v
 ```
+
+## The round ledger (since 1.1.0)
+
+Checking one round proves it was fair. The ledger proves the casino cannot change, drop or reorder a round after it
+was published, so nobody has to trust that the proof served today is the one published back then.
+
+* Every published proof is a leaf of an append-only Merkle tree built exactly as Certificate Transparency builds its
+  logs (RFC 6962 / RFC 9162 section 2.1): leaf = `SHA-256(0x00 || canonical JSON of the proof)` (keys sorted at every
+  level, no whitespace), node = `SHA-256(0x01 || left || right)`.
+* Every hour with new rounds the casino signs a checkpoint `{ v, log, seq, size, root, prev, time }` with its Ed25519
+  key (`sig`). `prev` is the hash of the checkpoint before, so checkpoints form a chain. A checkpoint's hash is
+  `SHA-256` of the canonical JSON of those seven fields.
+* Every six hours the newest checkpoint's hash is written to the F4IR anchor contract on Arbitrum, as the event
+  `Anchored(uint64 indexed seq, bytes32 checkpoint, uint64 size)`. Only the casino's anchoring wallet may anchor, and
+  never an older checkpoint or a smaller tree. Once it is on chain, nobody (F4IR included) can change it.
+
+```js
+import { leafHash, verifyInclusion, checkpointHash, verifyCheckpointSignature, fetchAnchor } from 'f4ir-verify/ledger';
+const base = 'https://verify.f4ir.games';
+const proof = await (await fetch(`${base}/proof/${id}`)).json();
+const inc = await (await fetch(`${base}/ledger/inclusion/${id}`)).json();      // leaf index, audit path, checkpoint, anchor
+const { key, anchoring } = await (await fetch(`${base}/ledger`)).json();
+const cp = inc.checkpoint;
+verifyInclusion(leafHash(proof), inc.leaf_index, cp.size, inc.path, cp.root);   // the round is in the checkpoint
+await verifyCheckpointSignature(cp, key.public);                                // the casino signed it
+const onChain = await fetchAnchor(anchoring.rpc, anchoring.contract, inc.anchor.seq, inc.anchor.block);
+onChain.checkpoint === checkpointHash(cp);                                      // asked of the chain, not of the casino
+```
+
+```
+python -m f4ir_verify --ledger <proof id>     # the same checks; the signature needs: pip install cryptography
+```
+
+`verifyConsistency` / `verify_consistency` check that a later checkpoint only added rounds to an earlier one
+(`/ledger/consistency?from=<seq>&to=<seq>`). The verifier's ledger routes: `/ledger`, `/ledger/inclusion/<id>`,
+`/ledger/checkpoints`, `/ledger/consistency`, `/ledger/anchors`. The anchor contract's address will be listed here
+once it is deployed on Arbitrum; compare it with the one the verifier names. `vectors/ledger.json` holds canonical
+JSON of tricky values, leaf hashes of real proofs, roots, inclusion and consistency proofs and checkpoints signed with a
+fixed **test** key; both libraries pass all of it.
 
 ## Proof format (version 1)
 

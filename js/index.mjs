@@ -21,7 +21,7 @@ import * as texasholdem from './games/texasholdem.mjs';
 import * as jacksorbetter from './games/jacksorbetter.mjs';
 import * as craps from './games/craps.mjs';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0'; // 1.1.0: the round ledger (ledger.mjs)
 export const GAMES = { blackjack, roulette, baccarat, 'baccarat-pro': baccaratPro, texasholdem, jacksorbetter, craps };
 export { checkSeeds, hashSeed, HmacRng, shuffle };
 

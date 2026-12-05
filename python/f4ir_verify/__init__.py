@@ -5,12 +5,12 @@
     r["ok"], r["checks"], r["differences"], r["computed"]
 
 The same rules and results as the JavaScript library (verify/js); both are tested against the same vectors, made
-with the games' own code. Money is in cents. Python 3.8 or newer, nothing to install.
+with the games' own code. Money is in cents. Python 3.10 or newer, nothing to install (the ledger's signature check uses `cryptography` when installed).
 """
 from .fair import HmacRng, shuffle, check_seeds, hash_seed
 from .games import GAMES
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 __all__ = ["verify_proof", "check_seeds", "hash_seed", "HmacRng", "shuffle", "GAMES", "VERSION"]
 
 
